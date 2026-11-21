@@ -1,8 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Menu, X, Search, Globe, ChevronDown, ExternalLink, Check } from 'lucide-react';
-import { Language } from '../types';
+import { Language, CorePageId } from '../types';
 import { AdraLogo } from './AdraLogo';
-import { CorePageId } from './SearchModal';
 
 interface HeaderProps {
   currentLang: Language;

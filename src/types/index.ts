@@ -1,5 +1,14 @@
 export type Language = 'en' | 'am' | 'om' | 'ti';
 
+export type CorePageId =
+  | 'home'
+  | 'ways-to-give'
+  | 'impact'
+  | 'about'
+  | 'media'
+  | 'contact'
+  | 'brand-test';
+
 export interface Sector {
   id: string;
   title: string;

@@ -1,8 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Globe, CheckCircle2, ArrowRight, Check } from 'lucide-react';
-import { Language } from '../types';
+import { Language, CorePageId } from '../types';
 import { AdraLogo } from './AdraLogo';
-import { CorePageId } from './SearchModal';
 
 interface FooterProps {
   currentLang: Language;

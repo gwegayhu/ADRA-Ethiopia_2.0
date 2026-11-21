@@ -213,8 +213,9 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
   const [activeTab, setActiveTab] = useState<'regional-cards' | 'cards'>('regional-cards');
   const [selectedRegionTab, setSelectedRegionTab] = useState<string>('all');
 
-  const ui = (UI_COPY[currentLang] || UI_COPY.en).projects;
-  const common = (UI_COPY[currentLang] || UI_COPY.en).common;
+  const langUi = UI_COPY[currentLang] || UI_COPY.en;
+  const ui = langUi.projects;
+  const common = langUi.common;
   const nav = (TRANSLATIONS[currentLang] || TRANSLATIONS.en).nav;
 
   const projectPrefix =
@@ -765,7 +766,13 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
               {selectedLoc.summary && selectedLoc.summary !== selectedLoc.objective && (
                 <div className="p-4 bg-emerald-50/60 rounded-xl border border-emerald-100">
                   <div className="text-xs font-bold text-emerald-950 mb-1">
-                    {currentLang === 'am' ? 'የፕሮጀክቱ ማጠቃለያ' : currentLang === 'om' ? 'Cuunfaa Pirojektii' : currentLang === 'ti' ? 'ጽማቕ ፕሮጀክት' : 'Program Summary'}
+                    {currentLang === 'am'
+                      ? 'የፕሮጀክት ማጠቃለያ'
+                      : currentLang === 'om'
+                      ? 'Cuunfaa Pirojektii'
+                      : currentLang === 'ti'
+                      ? 'መጠቓለሊ ፕሮጀክት'
+                      : 'Project Summary'}
                   </div>
                   <p className="text-xs text-stone-700 leading-relaxed">
                     {selectedLoc.summary}
