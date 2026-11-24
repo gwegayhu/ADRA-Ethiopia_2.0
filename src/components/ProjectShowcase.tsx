@@ -3,29 +3,24 @@ import {
   Search,
   MapPin,
   Users,
+  Hammer,
+  BookOpen,
   CheckCircle,
   X,
   Heart,
   ExternalLink,
   AlertCircle,
-  Table,
   LayoutGrid,
-  Sun,
-  Compass,
-  BarChart3
+  Layers3
 } from 'lucide-react';
 import { Language } from '../types';
 import {
-  REGIONS_DATA,
-  getLocalizedRegion,
-  HERO_IMAGE,
-  WASH_IMAGE,
-  EDUCATION_IMAGE,
-  AGRICULTURE_IMAGE,
-  HEALTH_IMAGE
+  PROJECTS,
+  getLocalizedProject,
+  getLocalizedSectorName
 } from '../data/adraData';
 import { UI_COPY } from '../data/uiCopy';
-import { TRANSLATIONS } from '../data/translations';
+import { TRANSLATIONS, pickLang } from '../data/translations';
 
 interface ProjectShowcaseProps {
   currentLang: Language;
@@ -33,82 +28,229 @@ interface ProjectShowcaseProps {
   onOpenDonate: (presetSector?: string) => void;
 }
 
-const REGION_ORDER = ['oromia', 'somali', 'afar', 'tigray', 'amhara', 'gambela', 'addis-ababa'] as const;
+interface RegionalGroup {
+  id: string;
+  number: number;
+  name: Record<Language, string>;
+  shortLabel: Record<Language, string>;
+  tagline: Record<Language, string>;
+  projectNos: number[];
+}
 
-const REGION_IMAGES: Record<string, string> = {
-  oromia: EDUCATION_IMAGE,
-  somali: AGRICULTURE_IMAGE,
-  afar: HERO_IMAGE,
-  tigray: HEALTH_IMAGE,
-  amhara: WASH_IMAGE,
-  gambela: WASH_IMAGE,
-  'addis-ababa': EDUCATION_IMAGE
-};
-
-const REGION_DONATE_SECTOR: Record<string, string> = {
-  oromia: 'education',
-  somali: 'livelihood',
-  afar: 'wash',
-  tigray: 'health',
-  amhara: 'wash',
-  gambela: 'wash',
-  'addis-ababa': 'education'
-};
-
-const formatShortRegionLabel = (fullName: string, lang: Language): string => {
-  if (lang === 'am') return fullName.replace(/^የ/, '').replace(/ ክልል$/, '');
-  if (lang === 'om') return fullName.replace(/^Naannoo /, '');
-  if (lang === 'ti') return fullName.replace(/^ክልል /, '');
-  return fullName.replace(/ Region$/, '');
-};
+const REGIONAL_GROUPS: RegionalGroup[] = [
+  {
+    id: 'oromia',
+    number: 1,
+    name: {
+      en: 'Oromia Region',
+      am: 'የኦሮሚያ ክልል',
+      om: 'Naannoo Oromiyaa',
+      ti: 'ክልል ኦሮሚያ'
+    },
+    shortLabel: {
+      en: 'Oromia',
+      am: 'ኦሮሚያ',
+      om: 'Oromiyaa',
+      ti: 'ኦሮሚያ'
+    },
+    tagline: {
+      en: 'Formal & TVET education infrastructure integration across Central Rift Valley.',
+      am: 'በመካከለኛው ስምጥ ሸለቆ የተቀናጀ መደበኛና የቴክኒክ ትምህርት መሰረተ ልማት።',
+      om: 'Babal’ina barnoota idilee fi TVET Sulula Qiinxamaa Giddugaleessaa.',
+      ti: 'ውሁድ ስሩዕን TVETን ትሕተ-ቅርጺ ትምህርቲ ኣብ ማእከላይ ስንጭሮ።'
+    },
+    projectNos: [1]
+  },
+  {
+    id: 'somali',
+    number: 2,
+    name: {
+      en: 'Somali Region',
+      am: 'የሶማሌ ክልል',
+      om: 'Naannoo Somaalee',
+      ti: 'ክልል ሶማሌ'
+    },
+    shortLabel: {
+      en: 'Somali',
+      am: 'ሶማሌ',
+      om: 'Somaalee',
+      ti: 'ሶማሌ'
+    },
+    tagline: {
+      en: 'Resilience building, riverine agriculture, emergency nutrition, and WASH throughout Shebele & Korahe zones.',
+      am: 'በሸበሌና ቆራሄ ዞኖች የጽናት ግንባታ፣ የወንዝ ዳር ግብርና፣ የአደጋ ስነ-ምግብ እና ንጹህ ውሃ።',
+      om: 'Dandamannaa, qonna laga qarqaraa, nyaata yeroo balaa fi WASH Zoonii Shabalee fi Koraheetti.',
+      ti: 'ምህናጽ ጽንዓት፣ ሕርሻ ገምገም ሩባ፣ ህጹጽ ኣመጋግባን WASHን ኣብ ዞባታት ሸበሌን ቆራሄን።'
+    },
+    projectNos: [2, 4, 5, 12, 13, 14]
+  },
+  {
+    id: 'afar',
+    number: 3,
+    name: {
+      en: 'Afar Region',
+      am: 'የአፋር ክልል',
+      om: 'Naannoo Affaar',
+      ti: 'ክልል ዓፋር'
+    },
+    shortLabel: {
+      en: 'Afar',
+      am: 'አፋር',
+      om: 'Affaar',
+      ti: 'ዓፋር'
+    },
+    tagline: {
+      en: 'Post-war reconstruction, livestock pastoral recovery, safe water access, and emergency food relief.',
+      am: 'የድህረ-ግጭት መልሶ ግንባታ፣ የእንስሳት እርባታ ማገገም፣ የመጠጥ ውሃ እና አስቸኳይ የምግብ ድጋፍ።',
+      om: 'Ijaarsa booda walitti bu’iinsaa, bayyanannaa beeladaa, bishaan qulqulluu fi nyaata.',
+      ti: 'ድሕረ-ኲናት መልሶ ግንባታ፣ ምሕዋይ ከብቲ፣ ዝስተ ማይን ህጹጽ መግብን።'
+    },
+    projectNos: [8, 11]
+  },
+  {
+    id: 'tigray',
+    number: 4,
+    name: {
+      en: 'Tigray Region',
+      am: 'የትግራይ ክልል',
+      om: 'Naannoo Tigraay',
+      ti: 'ክልል ትግራይ'
+    },
+    shortLabel: {
+      en: 'Tigray',
+      am: 'ትግራይ',
+      om: 'Tigraay',
+      ti: 'ትግራይ'
+    },
+    tagline: {
+      en: 'Lifesaving emergency food assistance and livelihood rehabilitation for conflict-affected households.',
+      am: 'በግጭት ለተጎዱ ቤተሰቦች ሕይወት አድን አስቸኳይ የምግብ ድጋፍ እና የኑሮ መልሶ ማቋቋም።',
+      om: 'Gargaarsa nyaata yeroo balaa lubbuu baraarsuu fi deebisanii dhaabuu hawaasaa.',
+      ti: 'ህይወት ዘድሕን ህጹጽ ናይ መግቢ ሓገዝን ምሕዋይ መነባብሮን ንዝተጎድኡ ዜጋታት።'
+    },
+    projectNos: [9, 10]
+  },
+  {
+    id: 'amhara',
+    number: 5,
+    name: {
+      en: 'Amhara Region',
+      am: 'የአማራ ክልል',
+      om: 'Naannoo Amaaraa',
+      ti: 'ክልል ኣምሓራ'
+    },
+    shortLabel: {
+      en: 'Amhara',
+      am: 'አማራ',
+      om: 'Amaaraa',
+      ti: 'ኣምሓራ'
+    },
+    tagline: {
+      en: 'Emergency food distribution, winterization support, and agricultural input replenishment.',
+      am: 'አስቸኳይ የምግብ እህል ስርጭት እና የግብርና ግብዓቶች አቅርቦት።',
+      om: 'Raabsa nyaata yeroo balaa fi galteewwan qonnaa bayyanachiisuu.',
+      ti: 'ህጹጽ ናይ መግቢ ዕድላትን ምቕራብ ናይ ሕርሻ እታዎታትን።'
+    },
+    projectNos: [7]
+  },
+  {
+    id: 'gambella',
+    number: 6,
+    name: {
+      en: 'Gambella Region',
+      am: 'የጋምቤላ ክልል',
+      om: 'Naannoo Gambeellaa',
+      ti: 'ክልል ጋምቤላ'
+    },
+    shortLabel: {
+      en: 'Gambella',
+      am: 'ጋምቤላ',
+      om: 'Gambeellaa',
+      ti: 'ጋምቤላ'
+    },
+    tagline: {
+      en: 'Refugee protection, safe sanitation facilities, community health, and social cohesion.',
+      am: 'የስደተኞች ጥበቃ፣ የንጽህና አገልግሎት ተቋማት፣ የማህበረሰብ ጤና እና ማህበራዊ ትስስር።',
+      om: 'Eegumsa baqattootaa, tajaajila qulqullinaa, fayyaa hawaasaa fi nageenya.',
+      ti: 'ዕቝባ ስደተኛታት፣ ትካላት ጽሬት፣ ጥዕና ማሕበረሰብን ሰላምን።'
+    },
+    projectNos: [15]
+  },
+  {
+    id: 'multi-region',
+    number: 7,
+    name: {
+      en: 'Multi-Region & National Interventions',
+      am: 'ባለብዙ ክልል እና ሀገር አቀፍ ፕሮጀክቶች',
+      om: 'Naannolee Hedduu & Biyyaalessaa',
+      ti: 'ብዙሕ-ክልልን ሃገራውን ፕሮጀክትታት'
+    },
+    shortLabel: {
+      en: 'Multi-Region',
+      am: 'ባለብዙ ክልል',
+      om: 'Naannolee Hedduu',
+      ti: 'ብዙሕ-ክልል'
+    },
+    tagline: {
+      en: 'Inter-regional renewable energy, emergency resilience, and national education development programs.',
+      am: 'የታዳሽ ኃይል፣ የአደጋ መከላከል ጽናት እና ሀገር አቀፍ የትምህርት ልማት ስራዎች።',
+      om: 'Anniisaa haaromfamuu, dandamannaa balaa fi misooma barnoota biyyoolessaa.',
+      ti: 'ተሓዳሲ ጸዓት፣ ምቁጽጻር ሓደጋታትን ሃገራዊ ልምዓት ትምህርትን።'
+    },
+    projectNos: [3, 6]
+  }
+];
 
 export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
   currentLang,
+  selectedSectorFilter = 'All',
   onOpenDonate
 }) => {
-  const [statusFilter, setStatusFilter] = useState<'All' | 'Ongoing' | 'CompletedOnly'>('All');
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [sectorFilter, setSectorFilter] = useState<string>(selectedSectorFilter);
+  const [statusFilter, setStatusFilter] = useState<'All' | 'Active' | 'Completed'>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [activeTab, setActiveTab] = useState<'regional-cards' | 'cards'>('regional-cards');
   const [selectedRegionTab, setSelectedRegionTab] = useState<string>('all');
-  const [activeTab, setActiveTab] = useState<'regional-cards' | 'regional-table'>('regional-cards');
-  const [selectedModalRegionId, setSelectedModalRegionId] = useState<string | null>(null);
 
-  const ui = UI_COPY[currentLang].projects;
-  const common = UI_COPY[currentLang].common;
-  const nav = TRANSLATIONS[currentLang].nav;
+  const ui = (UI_COPY[currentLang] || UI_COPY.en).projects;
+  const common = (UI_COPY[currentLang] || UI_COPY.en).common;
+  const nav = (TRANSLATIONS[currentLang] || TRANSLATIONS.en).nav;
 
-  const orderedRegions = REGION_ORDER.map((id) => REGIONS_DATA.find((r) => r.id === id)).filter(
-    (r): r is NonNullable<typeof r> => Boolean(r)
-  );
+  const projectPrefix =
+    currentLang === 'am' ? 'ፕሮጀክት #' : currentLang === 'om' ? 'Pirojektii #' : currentLang === 'ti' ? 'ፕሮጀክት #' : 'Project #';
 
-  const filteredRegions = orderedRegions.filter((region) => {
-    const loc = getLocalizedRegion(region, currentLang);
+  const selectedProject = selectedProjectId
+    ? PROJECTS.find((p) => p.id === selectedProjectId) ?? null
+    : null;
+  const selectedLoc = selectedProject ? getLocalizedProject(selectedProject, currentLang) : null;
 
-    const matchesTab = selectedRegionTab === 'all' || region.id === selectedRegionTab;
+  const filteredProjects = PROJECTS.filter((proj) => {
+    const loc = getLocalizedProject(proj, currentLang);
+    const matchesSector =
+      sectorFilter === 'All' ||
+      proj.sector.toLowerCase().includes(sectorFilter.toLowerCase()) ||
+      (proj.sectorCategory && proj.sectorCategory.toLowerCase().includes(sectorFilter.toLowerCase()));
 
     const matchesStatus =
       statusFilter === 'All' ||
-      (statusFilter === 'Ongoing' && region.ongoingProjectsCount > 0) ||
-      (statusFilter === 'CompletedOnly' && region.ongoingProjectsCount === 0 && region.completedProjectsCount > 0);
+      (statusFilter === 'Active' && proj.status.toLowerCase().includes('active')) ||
+      (statusFilter === 'Completed' && proj.status.toLowerCase().includes('completed'));
 
     const q = searchQuery.trim().toLowerCase();
     const matchesSearch =
       !q ||
-      region.name.toLowerCase().includes(q) ||
-      loc.name.toLowerCase().includes(q) ||
-      loc.capital.toLowerCase().includes(q) ||
-      loc.fieldHub.toLowerCase().includes(q) ||
-      loc.projectSummary.toLowerCase().includes(q) ||
-      loc.summary.toLowerCase().includes(q) ||
-      loc.projectSectors.some((s) => s.toLowerCase().includes(q)) ||
-      loc.primaryInterventions.some((i) => i.toLowerCase().includes(q));
+      proj.title.toLowerCase().includes(q) ||
+      loc.title.toLowerCase().includes(q) ||
+      proj.region.toLowerCase().includes(q) ||
+      loc.region.toLowerCase().includes(q) ||
+      (proj.objective && proj.objective.toLowerCase().includes(q)) ||
+      loc.objective.toLowerCase().includes(q) ||
+      proj.summary.toLowerCase().includes(q) ||
+      loc.summary.toLowerCase().includes(q);
 
-    return matchesTab && matchesStatus && matchesSearch;
+    return matchesSector && matchesStatus && matchesSearch;
   });
-
-  const selectedModalRegion = selectedModalRegionId
-    ? orderedRegions.find((r) => r.id === selectedModalRegionId) ?? null
-    : null;
-  const selectedModalLoc = selectedModalRegion ? getLocalizedRegion(selectedModalRegion, currentLang) : null;
 
   return (
     <section id="programs" className="border-b border-stone-200 scroll-mt-20">
@@ -153,12 +295,12 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
 
           <p className="text-sm sm:text-base text-stone-200 max-w-3xl leading-relaxed font-sans">
             {currentLang === 'en'
-              ? 'Regional portfolio summary of ADRA Ethiopia Country Office across Oromia, Somali, Afar, Tigray, Amhara, Gambella, and Multi-Regional operations.'
+              ? 'Comprehensive humanitarian & sustainable development portfolio of ADRA Ethiopia Country Office across Oromia, Somali, Afar, Tigray, Amhara, Gambella, and Multi-Regional operations.'
               : currentLang === 'am'
-              ? 'በኦሮሚያ፣ ሶማሌ፣ አፋር፣ ትግራይ፣ አማራ፣ ጋምቤላ እና ባለብዙ ክልል የሚከናወኑ የአድራ ኢትዮጵያ ክልላዊ የፕሮጀክቶች ማጠቃለያ።'
+              ? 'በኦሮሚያ፣ ሶማሌ፣ አፋር፣ ትግራይ፣ አማራ፣ ጋምቤላ እና ባለብዙ ክልል የተከፋፈሉ 15 ኦፊሴላዊ የልማት እና ሰብዓዊ ድጋፍ መዝገቦች።'
               : currentLang === 'om'
-              ? 'Cuunfaa pirojektoota ADRA Itoophiyaa sadarkaa naannolee Oromiyaa, Somaalee, Affaar, Tigraay, Amaaraa, Gambeellaa fi biyyaalessaatti gaggeeffaman.'
-              : 'ኣብ ኦሮሚያ፣ ሶማሌ፣ ዓፋር፣ ትግራይ፣ ኣምሓራ፣ ጋምቤላን ሃገራዊ ደረጃን ዝትግበሩ ክልላዊ መጠቓለሊ ፕሮጀክትታት ኣድራ ኢትዮጵያ።'}
+              ? 'Gabaasa pirojektoota ADRA Itoophiyaa 15 naannolee Oromiyaa, Somaalee, Affaar, Tigraay, Amaaraa, Gambeellaa fi sadarkaa biyyaalessaatti gaggeeffaman.'
+              : 'ኣብ ኦሮሚያ፣ ሶማሌ፣ ዓፋር፣ ትግራይ፣ ኣምሓራ፣ ጋምቤላን ሃገራዊ ደረጃን ዝትግበሩ ዘለዉ 15 ፕሮጀክትታት።'}
           </p>
 
           {/* Portfolio Metrics Badges */}
@@ -186,7 +328,7 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
           {/* Master View Mode Switcher and Controls */}
           <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 mb-6 pb-4 border-b border-stone-200">
 
-            {/* Regional View Mode Switcher */}
+            {/* View Mode Buttons (Tables hidden for security / privacy) */}
             <div className="flex items-center bg-stone-200/80 p-1 rounded-xl border border-stone-300 text-xs">
               <button
                 type="button"
@@ -197,27 +339,31 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
                     : 'text-stone-700 hover:text-stone-900'
                 }`}
               >
-                <LayoutGrid className="w-3.5 h-3.5" />
-                <span>{ui.tabRegionalCards}</span>
+                <Layers3 className="w-3.5 h-3.5" />
+                <span>
+                  {currentLang === 'am' ? 'በክልል (ካርዶች)' : currentLang === 'om' ? 'Akka Naannootti' : currentLang === 'ti' ? 'ብክልል' : 'By Region'}
+                </span>
               </button>
 
               <button
                 type="button"
-                onClick={() => setActiveTab('regional-table')}
+                onClick={() => setActiveTab('cards')}
                 className={`px-3 py-1.5 rounded-lg font-bold cursor-pointer transition-all flex items-center gap-1.5 ${
-                  activeTab === 'regional-table'
+                  activeTab === 'cards'
                     ? 'bg-[#006643] text-white shadow-sm'
                     : 'text-stone-700 hover:text-stone-900'
                 }`}
               >
-                <Table className="w-3.5 h-3.5" />
-                <span>{ui.tabRegionalTable}</span>
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span>
+                  {currentLang === 'am' ? 'ሁሉም ካርዶች' : currentLang === 'om' ? 'Kaardii Hundaa' : currentLang === 'ti' ? 'ኩሎም ካርድታት' : 'All Cards'}
+                </span>
               </button>
             </div>
 
             {/* Filter Tools & Search */}
             <div className="flex flex-wrap items-center gap-2.5">
-              {/* Regional Status Filter */}
+              {/* Status Filter */}
               <div className="flex items-center bg-stone-100 p-0.5 rounded-lg border border-stone-200 text-xs">
                 <button
                   type="button"
@@ -230,21 +376,21 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setStatusFilter('Ongoing')}
+                  onClick={() => setStatusFilter('Active')}
                   className={`px-2.5 py-1 rounded-md font-medium cursor-pointer transition-colors ${
-                    statusFilter === 'Ongoing' ? 'bg-emerald-700 text-white font-bold' : 'text-stone-600 hover:text-stone-900'
+                    statusFilter === 'Active' ? 'bg-emerald-700 text-white font-bold' : 'text-stone-600 hover:text-stone-900'
                   }`}
                 >
-                  {ui.withActiveFilter}
+                  {ui.active10}
                 </button>
                 <button
                   type="button"
-                  onClick={() => setStatusFilter('CompletedOnly')}
+                  onClick={() => setStatusFilter('Completed')}
                   className={`px-2.5 py-1 rounded-md font-medium cursor-pointer transition-colors ${
-                    statusFilter === 'CompletedOnly' ? 'bg-stone-800 text-white font-bold' : 'text-stone-600 hover:text-stone-900'
+                    statusFilter === 'Completed' ? 'bg-stone-800 text-white font-bold' : 'text-stone-600 hover:text-stone-900'
                   }`}
                 >
-                  {ui.completedOnlyFilter}
+                  {ui.completed5}
                 </button>
               </div>
 
@@ -255,7 +401,7 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={ui.searchRegionalPlaceholder}
+                  placeholder={ui.searchPlaceholder}
                   className="w-full pl-9 pr-8 py-1.5 bg-white border border-stone-200 rounded-lg text-xs font-medium text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
                 {searchQuery && (
@@ -272,147 +418,250 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
 
           </div>
 
-          {/* Region Quick Navigator Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-4 scrollbar-none">
-            <button
-              type="button"
-              onClick={() => setSelectedRegionTab('all')}
-              className={`px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                selectedRegionTab === 'all'
-                  ? 'bg-stone-900 text-white shadow-xs'
-                  : 'bg-white hover:bg-stone-100 text-stone-700 border border-stone-300'
-              }`}
-            >
-              {ui.allRegions15}
-            </button>
-            {orderedRegions.map((region) => {
-              const loc = getLocalizedRegion(region, currentLang);
-              const shortLabel = formatShortRegionLabel(loc.name, currentLang);
-              return (
+          {/* VIEW MODE 1: REGIONAL CARDS VIEW (Tables hidden, safe regional level) */}
+          {activeTab === 'regional-cards' && (
+            <div className="space-y-10">
+
+              {/* Region Quick Navigator Tabs */}
+              <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
                 <button
-                  key={region.id}
                   type="button"
-                  onClick={() => setSelectedRegionTab(region.id)}
-                  className={`px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
-                    selectedRegionTab === region.id
-                      ? 'bg-[#006643] text-white shadow-xs'
+                  onClick={() => setSelectedRegionTab('all')}
+                  className={`px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                    selectedRegionTab === 'all'
+                      ? 'bg-stone-900 text-white shadow-xs'
                       : 'bg-white hover:bg-stone-100 text-stone-700 border border-stone-300'
                   }`}
                 >
-                  <span>{shortLabel}</span>
-                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                    selectedRegionTab === region.id ? 'bg-emerald-800 text-white' : 'bg-stone-200 text-stone-800'
-                  }`}>
-                    {region.activeProjectsCount}
-                  </span>
+                  {ui.allRegions15}
                 </button>
-              );
-            })}
-          </div>
+                {REGIONAL_GROUPS.map((rg) => {
+                  const count = rg.projectNos.length;
+                  return (
+                    <button
+                      key={rg.id}
+                      type="button"
+                      onClick={() => setSelectedRegionTab(rg.id)}
+                      className={`px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                        selectedRegionTab === rg.id
+                          ? 'bg-[#006643] text-white shadow-xs'
+                          : 'bg-white hover:bg-stone-100 text-stone-700 border border-stone-300'
+                      }`}
+                    >
+                      <span>{pickLang(currentLang, rg.shortLabel)}</span>
+                      <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+                        selectedRegionTab === rg.id ? 'bg-emerald-800 text-white' : 'bg-stone-200 text-stone-800'
+                      }`}>
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
 
-          {/* VIEW MODE 1: REGIONAL SUMMARY CARDS GRID */}
-          {activeTab === 'regional-cards' && filteredRegions.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredRegions.map((region, idx) => {
-                const loc = getLocalizedRegion(region, currentLang);
-                const ongoingPct =
-                  region.activeProjectsCount > 0
-                    ? Math.round((region.ongoingProjectsCount / region.activeProjectsCount) * 100)
-                    : 0;
-                const countWord = region.activeProjectsCount === 1 ? ui.projectSingular : ui.projectPlural;
+              {/* Render Each Regional Group with Cards (No Table) */}
+              {REGIONAL_GROUPS
+                .filter((rg) => selectedRegionTab === 'all' || selectedRegionTab === rg.id)
+                .map((group) => {
+                  const groupProjects = filteredProjects.filter((p) => group.projectNos.includes(p.projectNo || 0));
 
-                return (
-                  <div
-                    key={region.id}
-                    className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-xs hover:shadow-lg transition-all flex flex-col justify-between group"
-                  >
-                    <div>
-                      {/* Card Image Header */}
-                      <div className="relative aspect-[16/10] overflow-hidden bg-stone-100">
-                        <img
-                          src={REGION_IMAGES[region.id] || HERO_IMAGE}
-                          alt={loc.name}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-103"
-                          referrerPolicy="no-referrer"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+                  if (groupProjects.length === 0 && (searchQuery || sectorFilter !== 'All' || statusFilter !== 'All')) {
+                    return null;
+                  }
 
-                        <div className="absolute top-3 left-3 bg-stone-900/90 text-white backdrop-blur-xs px-2.5 py-0.5 rounded text-[11px] font-mono font-bold shadow-sm">
-                          0{idx + 1} · {loc.capital}
-                        </div>
+                  const groupName = pickLang(currentLang, group.name);
+                  const groupTagline = pickLang(currentLang, group.tagline);
+                  const countWord = groupProjects.length === 1 ? ui.projectSingular : ui.projectPlural;
 
-                        <div className="absolute top-3 right-3 flex items-center gap-1.5">
-                          {region.ongoingProjectsCount > 0 && (
-                            <span className="backdrop-blur-xs px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-[#006643] text-white shadow-xs">
-                              {region.ongoingProjectsCount} {ui.ongoingUnit}
-                            </span>
-                          )}
-                          {region.completedProjectsCount > 0 && (
-                            <span className="backdrop-blur-xs px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-stone-800/90 text-stone-200">
-                              {region.completedProjectsCount} {ui.completedUnit}
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="absolute bottom-2 left-3 right-3 bg-[#073826]/90 backdrop-blur-md px-3 py-1.5 rounded-lg text-white text-[11px] font-semibold flex items-center justify-between">
-                          <span>
-                            {region.activeProjectsCount} {countWord}
+                  return (
+                    <div
+                      key={group.id}
+                      className="bg-white rounded-2xl border border-stone-300 shadow-xs overflow-hidden transition-all"
+                    >
+                      {/* Region Header Banner */}
+                      <div className="px-6 py-4 bg-gradient-to-r from-stone-100 via-stone-50 to-white border-b border-stone-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <span className="w-8 h-8 rounded-xl bg-[#006643] text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
+                            {group.number}
                           </span>
-                          <span className="text-amber-300 font-mono shrink-0 ml-2">
-                            {region.budgetDeployed}
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h3 className="text-base sm:text-lg font-bold text-stone-900 font-display">
+                                {groupName}
+                              </h3>
+                              {currentLang === 'en' && (
+                                <span className="text-xs text-stone-500 font-medium hidden sm:inline">
+                                  ({group.name.am})
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-stone-600 mt-0.5">
+                              {groupTagline}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 self-start md:self-auto shrink-0">
+                          <span className="text-xs px-2.5 py-1 rounded-md bg-stone-200/80 font-mono font-semibold text-stone-700">
+                            {groupProjects.length} {countWord} {ui.listedWord}
                           </span>
                         </div>
                       </div>
 
-                      {/* Card Body */}
-                      <div className="p-5 space-y-3.5">
-                        <div>
-                          <div className="text-[11px] font-bold uppercase tracking-wider text-[#006643] flex items-center gap-1.5">
-                            <Compass className="w-3.5 h-3.5" />
-                            <span className="truncate">{loc.fieldHub}</span>
+                      {/* Region Projects Cards Grid (No table, safe regional view) */}
+                      <div className="p-5">
+                        {groupProjects.length === 0 ? (
+                          <div className="py-6 text-center text-stone-500 text-xs italic">
+                            {ui.emptyGroup}
                           </div>
-                          <h3 className="text-lg font-bold text-stone-900 font-display leading-snug mt-0.5">
-                            {loc.name}
-                          </h3>
+                        ) : (
+                          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                            {groupProjects.map((proj) => {
+                              const loc = getLocalizedProject(proj, currentLang);
+                              const sectorDisplay = proj.sectorCategory
+                                ? getLocalizedSectorName(proj.sectorCategory, currentLang)
+                                : loc.sector;
+
+                              return (
+                                <div
+                                  key={proj.id}
+                                  className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-xs hover:shadow-lg transition-all flex flex-col justify-between group"
+                                >
+                                  <div>
+                                    <div className="relative aspect-[16/10] overflow-hidden bg-stone-100">
+                                      <img
+                                        src={proj.image}
+                                        alt={loc.title}
+                                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-103"
+                                        referrerPolicy="no-referrer"
+                                      />
+                                      {proj.projectNo && (
+                                        <div className="absolute top-3 left-3 bg-stone-900/90 text-white backdrop-blur-xs px-2.5 py-0.5 rounded text-[11px] font-mono font-bold shadow-sm">
+                                          {projectPrefix}{proj.projectNo}
+                                        </div>
+                                      )}
+                                      <div className="absolute top-3 right-3 flex items-center gap-1.5">
+                                        <div className={`backdrop-blur-xs px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wider ${
+                                          proj.status.toLowerCase().includes('active')
+                                            ? 'bg-[#006643] text-white shadow-xs'
+                                            : 'bg-stone-800/90 text-stone-200'
+                                        }`}>
+                                          {loc.status}
+                                        </div>
+                                      </div>
+                                      <div className="absolute bottom-2 left-3 right-3 bg-[#073826]/90 backdrop-blur-md px-2.5 py-1.5 rounded-lg text-white text-[11px] font-semibold flex items-center justify-between">
+                                        <span className="truncate">{sectorDisplay}</span>
+                                        <span className="text-amber-300 font-mono shrink-0 ml-2">{loc.duration}</span>
+                                      </div>
+                                    </div>
+
+                                    <div className="p-5 space-y-3">
+                                      <h3 className="text-base font-bold text-stone-900 font-display leading-snug line-clamp-2">
+                                        {loc.title}
+                                      </h3>
+
+                                      <p className="text-xs text-stone-600 line-clamp-3 leading-relaxed">
+                                        {loc.objective || loc.summary}
+                                      </p>
+
+                                      <div className="pt-2 border-t border-stone-200 space-y-1.5 text-xs text-stone-700">
+                                        <div className="flex items-center gap-1.5">
+                                          <MapPin className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+                                          <span className="font-semibold text-stone-900">{loc.region}</span>
+                                        </div>
+                                        <div className="flex items-center gap-1.5">
+                                          <Users className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                                          <span className="font-bold text-[#006643] tabular-nums">{loc.beneficiaries}</span>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  <div className="p-5 pt-0">
+                                    <button
+                                      type="button"
+                                      onClick={() => setSelectedProjectId(proj.id)}
+                                      className="w-full py-2.5 px-3 bg-stone-50 hover:bg-[#006643] text-stone-800 hover:text-white border border-stone-200 hover:border-[#006643] rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                                    >
+                                      <span>{ui.viewDossierBtn}</span>
+                                      <ExternalLink className="w-3.5 h-3.5" />
+                                    </button>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+
+                    </div>
+                  );
+                })}
+            </div>
+          )}
+
+          {/* VIEW MODE 2: RESPONSIVE CARDS GRID (Unified view, safe regional level) */}
+          {activeTab === 'cards' && (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredProjects.map((proj) => {
+                const loc = getLocalizedProject(proj, currentLang);
+                const sectorDisplay = proj.sectorCategory
+                  ? getLocalizedSectorName(proj.sectorCategory, currentLang)
+                  : loc.sector;
+
+                return (
+                  <div
+                    key={proj.id}
+                    className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-xs hover:shadow-lg transition-all flex flex-col justify-between group"
+                  >
+                    <div>
+                      <div className="relative aspect-[16/10] overflow-hidden bg-stone-100">
+                        <img
+                          src={proj.image}
+                          alt={loc.title}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-103"
+                          referrerPolicy="no-referrer"
+                        />
+
+                        {proj.projectNo && (
+                          <div className="absolute top-3 left-3 bg-stone-900/90 text-white backdrop-blur-xs px-2.5 py-0.5 rounded text-[11px] font-mono font-bold shadow-sm">
+                            {projectPrefix}{proj.projectNo}
+                          </div>
+                        )}
+
+                        <div className="absolute top-3 right-3 flex items-center gap-1.5">
+                          <div className={`backdrop-blur-xs px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wider ${
+                            proj.status.toLowerCase().includes('active')
+                              ? 'bg-[#006643] text-white shadow-xs'
+                              : 'bg-stone-800/90 text-stone-200'
+                          }`}>
+                            {loc.status}
+                          </div>
                         </div>
 
-                        {/* Proportional Status Bar */}
-                        <div className="w-full h-1.5 rounded-full bg-stone-200 overflow-hidden">
-                          <div
-                            className="h-full bg-[#006643] transition-all duration-300"
-                            style={{ width: `${ongoingPct}%` }}
-                          />
+                        <div className="absolute bottom-2 left-3 right-3 bg-[#073826]/90 backdrop-blur-md px-2.5 py-1.5 rounded-lg text-white text-[11px] font-semibold flex items-center justify-between">
+                          <span className="truncate">{sectorDisplay}</span>
+                          <span className="text-amber-300 font-mono shrink-0 ml-2">{loc.duration}</span>
                         </div>
+                      </div>
+
+                      <div className="p-5 space-y-3">
+                        <h3 className="text-base font-bold text-stone-900 font-display leading-snug line-clamp-2">
+                          {loc.title}
+                        </h3>
 
                         <p className="text-xs text-stone-600 line-clamp-3 leading-relaxed">
-                          {loc.projectSummary}
+                          {loc.objective || loc.summary}
                         </p>
 
-                        {/* Sectors Covered Pills */}
-                        <div className="flex flex-wrap gap-1.5">
-                          {loc.projectSectors.map((sector, sIdx) => (
-                            <span
-                              key={sIdx}
-                              className="text-[11px] font-medium bg-stone-100 text-stone-800 px-2 py-0.5 rounded border border-stone-200"
-                            >
-                              {sector}
-                            </span>
-                          ))}
-                        </div>
-
-                        {/* Regional Metrics Strip */}
-                        <div className="pt-2.5 border-t border-stone-200 grid grid-cols-3 gap-2 text-xs">
-                          <div>
-                            <div className="text-[10px] text-stone-500 font-medium">{ui.modalBeneficiariesNum}</div>
-                            <div className="font-bold text-[#006643] tabular-nums">{loc.beneficiaries}</div>
+                        <div className="pt-2 border-t border-stone-200 space-y-1.5 text-xs text-stone-700">
+                          <div className="flex items-center gap-1.5">
+                            <MapPin className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+                            <span className="font-semibold text-stone-900">{loc.region}</span>
                           </div>
-                          <div>
-                            <div className="text-[10px] text-stone-500 font-medium">{ui.solarWellsLabel}</div>
-                            <div className="font-bold text-amber-800 tabular-nums">{region.solarWellsCount}</div>
-                          </div>
-                          <div>
-                            <div className="text-[10px] text-stone-500 font-medium">{ui.woredasLabel}</div>
-                            <div className="font-bold text-stone-900 tabular-nums">{region.woredasCount}</div>
+                          <div className="flex items-center gap-1.5">
+                            <Users className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                            <span className="font-bold text-[#006643] tabular-nums">{loc.beneficiaries}</span>
                           </div>
                         </div>
                       </div>
@@ -421,10 +670,10 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
                     <div className="p-5 pt-0">
                       <button
                         type="button"
-                        onClick={() => setSelectedModalRegionId(region.id)}
+                        onClick={() => setSelectedProjectId(proj.id)}
                         className="w-full py-2.5 px-3 bg-stone-50 hover:bg-[#006643] text-stone-800 hover:text-white border border-stone-200 hover:border-[#006643] rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
                       >
-                        <span>{ui.viewRegionalSummaryBtn}</span>
+                        <span>{ui.viewDossierBtn}</span>
                         <ExternalLink className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -434,101 +683,14 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
             </div>
           )}
 
-          {/* VIEW MODE 2: REGIONAL SUMMARY TABLE */}
-          {activeTab === 'regional-table' && filteredRegions.length > 0 && (
-            <div className="bg-white rounded-2xl border border-stone-200 shadow-xs overflow-hidden">
-              <div className="px-6 py-4 bg-stone-50 border-b border-stone-200 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-sm font-bold text-stone-900">
-                  <BarChart3 className="w-4 h-4 text-[#006643]" />
-                  <span>{ui.regionalSummaryTitle}</span>
-                </div>
-                <span className="text-xs font-medium text-stone-500">{ui.officialRecordBadge}</span>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr className="bg-stone-100/80 text-stone-700 border-b border-stone-200 uppercase tracking-wider text-[11px]">
-                      <th className="py-3 px-4 font-bold">{ui.tableHeaders.no}</th>
-                      <th className="py-3 px-4 font-bold">{ui.modalRegionArea}</th>
-                      <th className="py-3 px-4 font-bold">{ui.sectorsCoveredTitle}</th>
-                      <th className="py-3 px-4 font-bold">{ui.tableHeaders.status}</th>
-                      <th className="py-3 px-4 font-bold">{ui.modalBeneficiariesNum}</th>
-                      <th className="py-3 px-4 font-bold">{ui.solarWellsLabel} / {ui.woredasLabel}</th>
-                      <th className="py-3 px-4 font-bold">{ui.portfolioLabel}</th>
-                      <th className="py-3 px-4 font-bold text-right">{ui.tableHeaders.action}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-stone-200">
-                    {filteredRegions.map((region, idx) => {
-                      const loc = getLocalizedRegion(region, currentLang);
-                      const countWord = region.activeProjectsCount === 1 ? ui.projectSingular : ui.projectPlural;
-                      return (
-                        <tr key={region.id} className="hover:bg-emerald-50/40 transition-colors">
-                          <td className="py-3.5 px-4 font-mono font-bold text-stone-500">{idx + 1}</td>
-                          <td className="py-3.5 px-4">
-                            <div className="font-bold text-stone-900">{loc.name}</div>
-                            <div className="text-[11px] text-stone-500">{loc.fieldHub}</div>
-                          </td>
-                          <td className="py-3.5 px-4">
-                            <div className="flex flex-wrap gap-1 max-w-[240px]">
-                              {loc.projectSectors.map((sector, sIdx) => (
-                                <span
-                                  key={sIdx}
-                                  className="px-2 py-0.5 rounded bg-stone-100 border border-stone-200 text-[11px] text-stone-700"
-                                >
-                                  {sector}
-                                </span>
-                              ))}
-                            </div>
-                          </td>
-                          <td className="py-3.5 px-4 whitespace-nowrap">
-                            <div className="font-bold text-stone-900">
-                              {region.activeProjectsCount} {countWord}
-                            </div>
-                            <div className="text-[11px] text-stone-600">
-                              {region.ongoingProjectsCount} {ui.ongoingUnit} · {region.completedProjectsCount} {ui.completedUnit}
-                            </div>
-                          </td>
-                          <td className="py-3.5 px-4 font-bold text-[#006643] tabular-nums whitespace-nowrap">
-                            {loc.beneficiaries}
-                          </td>
-                          <td className="py-3.5 px-4 whitespace-nowrap">
-                            <div className="font-semibold text-stone-800">{region.solarWellsCount} {ui.solarWellsLabel}</div>
-                            <div className="text-[11px] text-stone-500">{region.woredasCount} {ui.woredasLabel}</div>
-                          </td>
-                          <td className="py-3.5 px-4 font-mono font-bold text-stone-800 whitespace-nowrap">
-                            {region.budgetDeployed}
-                          </td>
-                          <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                            <button
-                              type="button"
-                              onClick={() => setSelectedModalRegionId(region.id)}
-                              className="px-3 py-1.5 bg-stone-100 hover:bg-[#006643] text-stone-800 hover:text-white rounded-lg text-xs font-bold transition-colors cursor-pointer"
-                            >
-                              {ui.viewRegionalSummaryBtn}
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-
-          {filteredRegions.length === 0 && (
+          {filteredProjects.length === 0 && (
             <div className="py-16 text-center text-stone-500 text-sm bg-white rounded-2xl border border-stone-200 max-w-md mx-auto p-8 shadow-xs">
               <AlertCircle className="w-8 h-8 text-amber-500 mx-auto mb-2" />
               <p className="font-bold text-stone-800">{ui.emptySearchTitle}</p>
               <p className="text-xs text-stone-500 mt-1">{ui.emptySearchSub}</p>
               <button
                 type="button"
-                onClick={() => {
-                  setSelectedRegionTab('all');
-                  setStatusFilter('All');
-                  setSearchQuery('');
-                }}
+                onClick={() => { setSectorFilter('All'); setStatusFilter('All'); setSearchQuery(''); }}
                 className="mt-4 px-4 py-1.5 bg-[#006643] text-white text-xs font-bold rounded-lg cursor-pointer"
               >
                 {common.resetFilters}
@@ -539,11 +701,11 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
         </div>
       </div>
 
-      {/* Region-Level Portfolio Summary Modal */}
-      {selectedModalRegion && selectedModalLoc && (
+      {/* Comprehensive Project Detail Modal (No Woreda/Kebele Level Details) */}
+      {selectedProject && selectedLoc && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/75 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto animate-in fade-in duration-200"
-          onClick={() => setSelectedModalRegionId(null)}
+          onClick={() => setSelectedProjectId(null)}
         >
           <div
             className="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-stone-200 animate-in zoom-in-95 duration-200"
@@ -552,8 +714,8 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
             {/* Modal Image Header */}
             <div className="relative aspect-[16/9] w-full bg-stone-900">
               <img
-                src={REGION_IMAGES[selectedModalRegion.id] || HERO_IMAGE}
-                alt={selectedModalLoc.name}
+                src={selectedProject.image}
+                alt={selectedLoc.title}
                 className="w-full h-full object-cover"
                 referrerPolicy="no-referrer"
               />
@@ -561,7 +723,7 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
 
               <button
                 type="button"
-                onClick={() => setSelectedModalRegionId(null)}
+                onClick={() => setSelectedProjectId(null)}
                 className="absolute top-4 right-4 p-2 rounded-full bg-stone-900/80 hover:bg-black text-white transition-colors cursor-pointer"
                 aria-label={common.close}
               >
@@ -571,106 +733,123 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
               <div className="absolute bottom-4 left-4 right-4 text-white">
                 <div className="flex flex-wrap items-center gap-2 mb-2">
                   <span className="bg-[#f59e0b] text-stone-950 text-xs font-mono font-black px-2.5 py-0.5 rounded shadow-sm">
-                    {selectedModalRegion.activeProjectsCount}{' '}
-                    {selectedModalRegion.activeProjectsCount === 1 ? ui.projectSingular : ui.projectPlural}
+                    {projectPrefix}{selectedProject.projectNo}
                   </span>
-                  {selectedModalRegion.ongoingProjectsCount > 0 && (
-                    <span className="bg-emerald-600/90 text-white text-xs font-bold px-2.5 py-0.5 rounded">
-                      {selectedModalRegion.ongoingProjectsCount} {ui.ongoingUnit}
-                    </span>
-                  )}
-                  {selectedModalRegion.completedProjectsCount > 0 && (
-                    <span className="bg-white/20 backdrop-blur-xs text-stone-100 text-xs font-medium px-2.5 py-0.5 rounded">
-                      {selectedModalRegion.completedProjectsCount} {ui.completedUnit}
-                    </span>
-                  )}
+                  <span className="bg-emerald-600/90 text-white text-xs font-bold px-2.5 py-0.5 rounded">
+                    {selectedLoc.sector}
+                  </span>
+                  <span className="bg-white/20 backdrop-blur-xs text-stone-100 text-xs font-medium px-2 py-0.5 rounded">
+                    {selectedLoc.status}
+                  </span>
                 </div>
                 <h3 className="text-xl sm:text-2xl font-bold font-editorial leading-tight">
-                  {selectedModalLoc.name}
+                  {selectedLoc.title}
                 </h3>
-                <div className="text-xs text-stone-200 mt-1 flex items-center gap-2">
-                  <MapPin className="w-3.5 h-3.5 text-amber-300" />
-                  <span>{selectedModalLoc.fieldHub} · {ui.capitalLabel}: {selectedModalLoc.capital}</span>
-                </div>
               </div>
             </div>
 
             {/* Modal Body */}
             <div className="p-6 sm:p-8 space-y-6">
 
-              {/* Regional Project Portfolio Summary */}
+              {/* Objective */}
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-1">
-                  {ui.regionalSummaryTitle}
+                  {ui.modalGoalTitle}
                 </div>
                 <p className="text-stone-700 text-xs sm:text-sm leading-relaxed">
-                  {selectedModalLoc.projectSummary}
+                  {selectedLoc.objective || selectedLoc.summary}
                 </p>
               </div>
 
-              {/* Regional Programmatic Context */}
-              <div className="p-4 bg-emerald-50/60 rounded-xl border border-emerald-100">
-                <div className="text-xs font-bold text-emerald-950 mb-1">
-                  {ui.regionalContextTitle}
-                </div>
-                <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">
-                  {selectedModalLoc.summary}
-                </p>
-              </div>
-
-              {/* Regional KPI Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-stone-50 rounded-xl border border-stone-200 text-xs">
-                <div>
-                  <div className="text-stone-500 font-medium flex items-center gap-1">
-                    <Users className="w-3.5 h-3.5 text-[#006643]" />
-                    <span>{ui.modalBeneficiariesNum}</span>
+              {/* Summary if exists */}
+              {selectedLoc.summary && selectedLoc.summary !== selectedLoc.objective && (
+                <div className="p-4 bg-emerald-50/60 rounded-xl border border-emerald-100">
+                  <div className="text-xs font-bold text-emerald-950 mb-1">
+                    {currentLang === 'am'
+                      ? 'የፕሮጀክት ማጠቃለያ'
+                      : currentLang === 'om'
+                      ? 'Cuunfaa Pirojektii'
+                      : currentLang === 'ti'
+                      ? 'ጽሟቕ ፕሮጀክት'
+                      : 'Project Summary'}
                   </div>
-                  <div className="font-bold text-[#006643] text-sm mt-1">{selectedModalLoc.beneficiaries}</div>
+                  <p className="text-xs text-stone-700 leading-relaxed">
+                    {selectedLoc.summary}
+                  </p>
+                </div>
+              )}
+
+              {/* Key Parameters Grid (Only mentions safe Region, no Woreda/Kebele) */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4 bg-stone-50 rounded-xl border border-stone-200 text-xs">
+                <div>
+                  <div className="text-stone-500 font-medium">{ui.modalRegionArea}</div>
+                  <div className="font-semibold text-stone-900 mt-0.5">{selectedLoc.region}</div>
                 </div>
                 <div>
-                  <div className="text-stone-500 font-medium flex items-center gap-1">
-                    <Sun className="w-3.5 h-3.5 text-amber-600" />
-                    <span>{ui.solarWellsLabel}</span>
+                  <div className="text-stone-500 font-medium">{common.duration}</div>
+                  <div className="font-semibold text-stone-900 mt-0.5">{selectedLoc.duration}</div>
+                </div>
+                <div>
+                  <div className="text-stone-500 font-medium">{ui.modalBeneficiariesNum}</div>
+                  <div className="font-bold text-[#006643] mt-0.5">{selectedLoc.beneficiaries}</div>
+                </div>
+
+                {selectedProject.partners && selectedProject.partners.length > 0 && (
+                  <div className="col-span-2 sm:col-span-3 pt-2 border-t border-stone-200">
+                    <div className="text-stone-500 font-medium">{ui.modalPartnersTitle}</div>
+                    <div className="font-semibold text-stone-800 mt-0.5">
+                      {selectedProject.partners.join(' · ')}
+                    </div>
                   </div>
-                  <div className="font-bold text-stone-900 text-sm mt-1">{selectedModalRegion.solarWellsCount}</div>
-                </div>
-                <div>
-                  <div className="text-stone-500 font-medium">{ui.woredasLabel}</div>
-                  <div className="font-bold text-stone-900 text-sm mt-1">{selectedModalRegion.woredasCount}</div>
-                </div>
-                <div>
-                  <div className="text-stone-500 font-medium">{ui.portfolioLabel}</div>
-                  <div className="font-mono font-bold text-stone-900 text-sm mt-1">{selectedModalRegion.budgetDeployed}</div>
-                </div>
+                )}
               </div>
 
-              {/* Sectors Covered */}
-              <div className="space-y-2.5">
-                <div className="text-xs font-bold uppercase tracking-wider text-stone-800">
-                  {ui.sectorsCoveredTitle}
+              {/* Hard Components */}
+              {selectedLoc.hardComponents && selectedLoc.hardComponents.length > 0 && (
+                <div className="space-y-3">
+                  <div className="text-xs font-bold uppercase tracking-wider text-stone-800 flex items-center gap-1.5">
+                    <Hammer className="w-4 h-4 text-emerald-700" />
+                    <span>{ui.modalHardTitle}</span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {selectedLoc.hardComponents.map((item, idx) => (
+                      <div key={idx} className="p-2.5 bg-stone-50 rounded-lg border border-stone-200 flex items-start gap-2 text-xs text-stone-700">
+                        <CheckCircle className="w-3.5 h-3.5 text-[#006643] shrink-0 mt-0.5" />
+                        <span>{item}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {selectedModalLoc.projectSectors.map((sector, idx) => (
-                    <span
-                      key={idx}
-                      className="px-3 py-1.5 bg-stone-100 text-stone-800 rounded-lg border border-stone-200 text-xs font-semibold"
-                    >
-                      {sector}
-                    </span>
-                  ))}
-                </div>
-              </div>
+              )}
 
-              {/* Strategic Regional Interventions */}
+              {/* Soft Components */}
+              {selectedLoc.softComponents && selectedLoc.softComponents.length > 0 && (
+                <div className="space-y-3">
+                  <div className="text-xs font-bold uppercase tracking-wider text-stone-800 flex items-center gap-1.5">
+                    <BookOpen className="w-4 h-4 text-emerald-700" />
+                    <span>{ui.modalSoftTitle}</span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {selectedLoc.softComponents.map((item, idx) => (
+                      <div key={idx} className="p-2.5 bg-emerald-50/50 rounded-lg border border-emerald-100 flex items-start gap-2 text-xs text-stone-700">
+                        <CheckCircle className="w-3.5 h-3.5 text-[#006643] shrink-0 mt-0.5" />
+                        <span>{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Verified Project Goals & Deliverables */}
               <div className="space-y-3">
                 <div className="text-xs font-bold uppercase tracking-wider text-stone-800">
-                  {ui.interventionsTitle}
+                  {ui.modalMilestonesTitle}
                 </div>
                 <div className="space-y-2">
-                  {selectedModalLoc.primaryInterventions.map((item, idx) => (
+                  {selectedLoc.goals.map((goal, idx) => (
                     <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-stone-700">
                       <CheckCircle className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-                      <span>{item}</span>
+                      <span>{goal}</span>
                     </div>
                   ))}
                 </div>
@@ -681,8 +860,8 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    const sector = REGION_DONATE_SECTOR[selectedModalRegion.id] || 'wash';
-                    setSelectedModalRegionId(null);
+                    const sector = selectedProject.sector.toLowerCase();
+                    setSelectedProjectId(null);
                     onOpenDonate(sector);
                   }}
                   className="px-5 py-2.5 bg-[#006643] hover:bg-emerald-900 text-white font-bold text-xs sm:text-sm rounded-xl transition-colors flex items-center gap-2 cursor-pointer shadow-md"
@@ -693,7 +872,7 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => setSelectedModalRegionId(null)}
+                  onClick={() => setSelectedProjectId(null)}
                   className="px-4 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs sm:text-sm font-semibold rounded-xl transition-colors cursor-pointer"
                 >
                   {ui.closeDossierBtn}
