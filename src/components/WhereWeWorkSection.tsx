@@ -6,7 +6,7 @@ import {
   HeartPulse,
   GraduationCap,
   TrendingUp,
-  Building,
+  BarChart3,
   Compass,
   ArrowRight
 } from 'lucide-react';
@@ -72,7 +72,7 @@ export const WhereWeWorkSection: React.FC<WhereWeWorkSectionProps> = ({ currentL
       : `${www.ourWorkInPrefix} ${locRegion.name}`;
 
   return (
-    <section id="where-we-work" className="border-b border-stone-200 scroll-mt-32 bg-stone-50">
+    <section id="where-we-work" className="border-b border-stone-200 scroll-mt-20 bg-stone-50">
 
       {/* Dark Green Banner */}
       <div className="bg-[#073826] text-white py-14 sm:py-16 relative overflow-hidden">
@@ -89,8 +89,11 @@ export const WhereWeWorkSection: React.FC<WhereWeWorkSectionProps> = ({ currentL
           <div className="text-xs text-stone-300 font-sans">
             {c.home} &gt; {nav.whereWeWork}
           </div>
-          <div className="text-xs font-bold tracking-widest text-[#f59e0b] uppercase font-sans">
-            {www.kicker}
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-[#f59e0b] animate-ping" />
+            <span className="text-xs font-bold tracking-widest text-[#f59e0b] uppercase font-sans">
+              {www.kicker}
+            </span>
           </div>
 
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight font-editorial leading-tight text-white">
@@ -177,7 +180,7 @@ export const WhereWeWorkSection: React.FC<WhereWeWorkSectionProps> = ({ currentL
                 </p>
               </div>
 
-              {/* 4-Stat Grid for This Region - Safe Regional Metrics */}
+              {/* 4-Stat Grid for This Region */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-stone-50 rounded-2xl border border-stone-200">
                 <div>
                   <div className="text-[11px] text-stone-700 font-bold uppercase tracking-wider">{www.statBeneficiaries}</div>
@@ -186,11 +189,9 @@ export const WhereWeWorkSection: React.FC<WhereWeWorkSectionProps> = ({ currentL
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-stone-700 font-bold uppercase tracking-wider">
-                    {currentLang === 'am' ? 'የመስክ ማስተባበሪያ' : currentLang === 'om' ? 'Qindeessaa' : currentLang === 'ti' ? 'መተሓባበሪ' : 'Field Hub'}
-                  </div>
-                  <div className="text-sm sm:text-base font-bold text-stone-900 font-sans truncate mt-0.5">
-                    {locRegion.fieldHub}
+                  <div className="text-[11px] text-stone-700 font-bold uppercase tracking-wider">{www.statActiveProjects}</div>
+                  <div className="text-lg sm:text-xl font-bold text-stone-900 tabular-nums font-editorial">
+                    {selectedRegion.activeProjectsCount} {www.projectsUnit}
                   </div>
                 </div>
                 <div>
@@ -200,11 +201,9 @@ export const WhereWeWorkSection: React.FC<WhereWeWorkSectionProps> = ({ currentL
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-stone-700 font-bold uppercase tracking-wider">
-                    {currentLang === 'am' ? 'ቁልፍ ዘርፎች' : currentLang === 'om' ? 'Sekteroota' : currentLang === 'ti' ? 'ዘርፍታት' : 'Focus Sectors'}
-                  </div>
-                  <div className="text-lg sm:text-xl font-bold text-[#006643] tabular-nums font-editorial">
-                    {locRegion.primaryInterventions.length} {currentLang === 'am' ? 'ዘርፎች' : currentLang === 'om' ? 'Sekteroota' : currentLang === 'ti' ? 'ዘርፍታት' : 'Sectors'}
+                  <div className="text-[11px] text-stone-700 font-bold uppercase tracking-wider">{www.statWoredas}</div>
+                  <div className="text-lg sm:text-xl font-bold text-stone-900 tabular-nums font-editorial">
+                    {selectedRegion.woredasCount} {www.statDistrictsUnit}
                   </div>
                 </div>
               </div>
@@ -234,35 +233,68 @@ export const WhereWeWorkSection: React.FC<WhereWeWorkSectionProps> = ({ currentL
 
             </div>
 
-            {/* Right 5 Columns: Regional Field Operations & Strategic Priorities (Projects Section Hidden) */}
+            {/* Right 5 Columns: Region-Level Project Summary & Primary Interventions */}
             <div className="lg:col-span-5 space-y-6 lg:border-l lg:border-stone-200 lg:pl-8">
 
-              {/* Regional Strategic Priorities */}
+              {/* Region-Level Project Summary */}
               <div className="space-y-3">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-stone-700">
-                  <Building className="w-4 h-4 text-[#006643]" />
-                  <span>
-                    {currentLang === 'am'
-                      ? 'የክልሉ ስትራቴጂካዊ የትኩረት መስኮች'
-                      : currentLang === 'om'
-                      ? 'Tarkaanfiiwwan Ijoo Naannichaa'
-                      : currentLang === 'ti'
-                      ? 'ቀንዲ ስትራተጂካዊ ትኹረት'
-                      : 'Regional Strategic Focus Areas'}
-                  </span>
+                  <BarChart3 className="w-4 h-4 text-[#006643]" />
+                  <span>{www.regionalProjectSummaryLabel}</span>
                 </div>
-                <div className="space-y-2">
-                  {locRegion.primaryInterventions.map((intervention, idx) => (
-                    <div
-                      key={idx}
-                      className="p-3.5 bg-stone-50 rounded-xl border border-stone-200 text-xs sm:text-sm text-stone-800 flex items-center justify-between gap-3"
-                    >
-                      <span className="font-medium">{intervention}</span>
-                      <span className="text-[11px] font-bold text-[#006643] bg-emerald-100/80 px-2 py-0.5 rounded-md shrink-0">
-                        {c.active}
+                <div className="p-4 bg-stone-50 rounded-2xl border border-stone-200 space-y-3.5">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-[#006643] bg-emerald-100/80 px-2.5 py-1 rounded-md">
+                        {selectedRegion.ongoingProjectsCount} {www.ongoingCountLabel}
+                      </span>
+                      <span className="text-xs font-semibold text-stone-700 bg-stone-200/80 px-2.5 py-1 rounded-md">
+                        {selectedRegion.completedProjectsCount} {www.completedCountLabel}
                       </span>
                     </div>
-                  ))}
+                    <span className="text-xs font-mono font-bold text-stone-700">
+                      {selectedRegion.activeProjectsCount} {www.projectsUnit}
+                    </span>
+                  </div>
+
+                  {/* Proportional Status Bar */}
+                  <div className="w-full h-2 rounded-full bg-stone-200 overflow-hidden">
+                    <div
+                      className="h-full bg-[#006643] transition-all duration-300"
+                      style={{
+                        width: `${
+                          selectedRegion.activeProjectsCount > 0
+                            ? Math.round((selectedRegion.ongoingProjectsCount / selectedRegion.activeProjectsCount) * 100)
+                            : 0
+                        }%`
+                      }}
+                    />
+                  </div>
+
+                  <p className="text-xs sm:text-sm text-stone-700 leading-relaxed font-sans">
+                    {locRegion.projectSummary}
+                  </p>
+
+                  <div className="pt-2 border-t border-stone-200/80 space-y-2">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="font-bold uppercase tracking-wider text-stone-600">
+                        {www.sectorsCoveredLabel}
+                      </span>
+                      <span className="font-mono font-bold text-[#006643]">
+                        {selectedRegion.budgetDeployed}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {locRegion.projectSectors.map((sector, idx) => (
+                        <span
+                          key={idx}
+                          className="text-xs font-medium bg-white text-stone-800 px-2.5 py-1 rounded-md border border-stone-200"
+                        >
+                          {sector}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
 

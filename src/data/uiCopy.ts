@@ -194,12 +194,18 @@ export interface PortalUiCopy {
     statBeneficiaries: string;
     statActiveProjects: string;
     statOngoingUnit: string;
+    projectsUnit: string;
     statSolarWells: string;
     statSchemesUnit: string;
     statWoredas: string;
     statDistrictsUnit: string;
     sectorsHeadingPrefix: string;
     currentProjectsLabel: string;
+    regionalProjectSummaryLabel: string;
+    ongoingCountLabel: string;
+    completedCountLabel: string;
+    sectorsCoveredLabel: string;
+    portfolioVolumeLabel: string;
     strategicInterventionsLabel: string;
     supportRegionPrefix: string;
     sectorButtons: {
@@ -224,6 +230,8 @@ export interface PortalUiCopy {
     targetLocationLabel: string;
     goalLabel: string;
     quickSelectorLabel: string;
+    quickRegionSelectorLabel: string;
+    sevenHubsLabel: string;
     fifteenOps: string;
     quickAct: string;
     quickEnded: string;
@@ -234,6 +242,10 @@ export interface PortalUiCopy {
     statSolarWells: string;
     statWoredas: string;
     projectsOperatingLabel: string;
+    regionalProjectSummaryLabel: string;
+    ongoingLabel: string;
+    completedLabel: string;
+    sectorsCoveredLabel: string;
     zoomPrompt: string;
     resetViewBtn: string;
     filterLabel: string;
@@ -310,6 +322,22 @@ export interface PortalUiCopy {
     modalMilestonesTitle: string;
     supportProgramBtn: string;
     closeDossierBtn: string;
+    tabRegionalCards: string;
+    tabRegionalTable: string;
+    viewRegionalSummaryBtn: string;
+    ongoingUnit: string;
+    completedUnit: string;
+    regionalContextTitle: string;
+    regionalSummaryTitle: string;
+    sectorsCoveredTitle: string;
+    interventionsTitle: string;
+    solarWellsLabel: string;
+    woredasLabel: string;
+    portfolioLabel: string;
+    capitalLabel: string;
+    searchRegionalPlaceholder: string;
+    withActiveFilter: string;
+    completedOnlyFilter: string;
   };
   impact: {
     kicker: string;
@@ -768,19 +796,25 @@ export const UI_COPY: Record<Language, PortalUiCopy> = {
       bannerSubtitleTemplate: 'Operational footprint and community interventions across {region}. Explore live figures, woredas, and solar water stations.',
       gisSubheading: 'Interactive Regional GIS Map',
       gisHeading: 'Live Operations & Field Performance Numbers',
-      gisHint: 'Hover any point to inspect on left panel · Click to focus',
+      gisHint: 'Hover any region to inspect on left panel · Click to focus',
       fieldHubLabel: 'Operational Field Hub:',
       activeOpsBadge: 'Active Operations',
       ourWorkInPrefix: 'Our Work in',
       statBeneficiaries: 'Beneficiaries',
-      statActiveProjects: 'Active Projects',
+      statActiveProjects: 'Regional Projects',
       statOngoingUnit: 'Ongoing',
+      projectsUnit: 'Projects',
       statSolarWells: 'Solar Water Wells',
       statSchemesUnit: 'Schemes',
       statWoredas: 'Field Woredas',
       statDistrictsUnit: 'Districts',
       sectorsHeadingPrefix: 'Programmatic Sectors Active in',
       currentProjectsLabel: 'Current Field Projects',
+      regionalProjectSummaryLabel: 'Regional Project Summary',
+      ongoingCountLabel: 'Ongoing',
+      completedCountLabel: 'Completed',
+      sectorsCoveredLabel: 'Key Sectors Covered',
+      portfolioVolumeLabel: 'Regional Portfolio Volume',
       strategicInterventionsLabel: 'Strategic Field Interventions',
       supportRegionPrefix: 'Support Projects in',
       sectorButtons: {
@@ -805,6 +839,8 @@ export const UI_COPY: Record<Language, PortalUiCopy> = {
       targetLocationLabel: 'Target Location & Woredas',
       goalLabel: 'Project Goal / Objective',
       quickSelectorLabel: 'Quick Project Selector:',
+      quickRegionSelectorLabel: 'Quick Region Selector:',
+      sevenHubsLabel: '7 Regional Hubs',
       fifteenOps: '15 Operations',
       quickAct: 'Active',
       quickEnded: 'Ended',
@@ -815,7 +851,11 @@ export const UI_COPY: Record<Language, PortalUiCopy> = {
       statSolarWells: 'Solar Wells',
       statWoredas: 'Woredas',
       projectsOperatingLabel: 'Projects Operating Here:',
-      zoomPrompt: '* Click any map marker to zoom & inspect',
+      regionalProjectSummaryLabel: 'Regional Project Summary',
+      ongoingLabel: 'Ongoing',
+      completedLabel: 'Completed',
+      sectorsCoveredLabel: 'Active Sectors',
+      zoomPrompt: '* Click any region on the map to zoom & inspect',
       resetViewBtn: 'Reset View',
       filterLabel: 'Filter:',
       filterAll15: 'All (15)',
@@ -891,6 +931,22 @@ export const UI_COPY: Record<Language, PortalUiCopy> = {
       modalMilestonesTitle: 'Key Milestones & Results',
       supportProgramBtn: 'Support Program',
       closeDossierBtn: 'Close Dossier',
+      tabRegionalCards: 'Regional Cards (7)',
+      tabRegionalTable: 'Regional Summary Table',
+      viewRegionalSummaryBtn: 'View Regional Summary',
+      ongoingUnit: 'Ongoing',
+      completedUnit: 'Completed',
+      regionalContextTitle: 'Regional Programmatic Context',
+      regionalSummaryTitle: 'Regional Project Portfolio Summary',
+      sectorsCoveredTitle: 'Key Sectors Covered',
+      interventionsTitle: 'Strategic Regional Interventions',
+      solarWellsLabel: 'Solar Wells',
+      woredasLabel: 'Woredas',
+      portfolioLabel: 'Portfolio Volume',
+      capitalLabel: 'Capital',
+      searchRegionalPlaceholder: 'Search region, sector, or summary...',
+      withActiveFilter: 'With Ongoing',
+      completedOnlyFilter: 'Completed Only',
     },
     impact: {
       kicker: 'EVALUATED OUTCOMES & METRICS',
@@ -1358,19 +1414,25 @@ export const UI_COPY: Record<Language, PortalUiCopy> = {
       bannerSubtitleTemplate: 'በ{region} ውስጥ የሚከናወኑ የማህበረሰብ ስራዎች። ቀጥታ አሃዞችን፣ ወረዳዎችን እና የሶላር ውሃ ጣቢያዎችን ይመልከቱ።',
       gisSubheading: 'በይነተገናኝ ክልላዊ GIS ካርታ',
       gisHeading: 'ቀጥታ ስራዎች እና የመስክ ውጤቶች',
-      gisHint: 'ዝርዝሩን በግራ በኩል ለማየት ነጥቦቹን ይንኩ',
+      gisHint: 'ዝርዝሩን በግራ በኩል ለማየት ክልሎቹን ይንኩ',
       fieldHubLabel: 'የመስክ ማስተባበሪያ ማዕከል:',
       activeOpsBadge: 'ንቁ ስራዎች',
       ourWorkInPrefix: 'ስራችን በ',
       statBeneficiaries: 'ተጠቃሚዎች',
-      statActiveProjects: 'ንቁ ፕሮጀክቶች',
+      statActiveProjects: 'ክልላዊ ፕሮጀክቶች',
       statOngoingUnit: 'በሂደት',
+      projectsUnit: 'ፕሮጀክቶች',
       statSolarWells: 'የሶላር ጉድጓድ',
       statSchemesUnit: 'ጣቢያዎች',
       statWoredas: 'ወረዳዎች',
       statDistrictsUnit: 'ወረዳዎች',
       sectorsHeadingPrefix: 'በዚህ ክልል የሚሰሩ ዘርፎች:',
       currentProjectsLabel: 'ወቅታዊ የመስክ ፕሮጀክቶች',
+      regionalProjectSummaryLabel: 'ክልላዊ የፕሮጀክቶች ማጠቃለያ',
+      ongoingCountLabel: 'በሂደት ላይ',
+      completedCountLabel: 'የተጠናቀቁ',
+      sectorsCoveredLabel: 'የተሸፈኑ ዋና ዘርፎች',
+      portfolioVolumeLabel: 'ክልላዊ በጀት',
       strategicInterventionsLabel: 'ስትራቴጂካዊ የመስክ ስራዎች',
       supportRegionPrefix: 'ፕሮጀክቶችን ይደግፉ በ',
       sectorButtons: {
@@ -1395,6 +1457,8 @@ export const UI_COPY: Record<Language, PortalUiCopy> = {
       targetLocationLabel: 'የስራ ቦታዎችና ወረዳዎች',
       goalLabel: 'የፕሮጀክት ግብ / አላማ',
       quickSelectorLabel: 'ፈጣን የፕሮጀክት መራጭ:',
+      quickRegionSelectorLabel: 'ፈጣን የክልል መራጭ:',
+      sevenHubsLabel: '7 ክልላዊ ማዕከላት',
       fifteenOps: '15 ስራዎች',
       quickAct: 'ንቁ',
       quickEnded: 'አልቋል',
@@ -1405,7 +1469,11 @@ export const UI_COPY: Record<Language, PortalUiCopy> = {
       statSolarWells: 'የሶላር ጉድጓድ',
       statWoredas: 'ወረዳዎች',
       projectsOperatingLabel: 'በዚህ ክልል የሚገኙ ፕሮጀክቶች:',
-      zoomPrompt: '* ዝርዝሩን ለማየት ነጥቡን ይጫኑ',
+      regionalProjectSummaryLabel: 'ክልላዊ የፕሮጀክቶች ማጠቃለያ',
+      ongoingLabel: 'በሂደት',
+      completedLabel: 'የተጠናቀቁ',
+      sectorsCoveredLabel: 'ንቁ ዘርፎች',
+      zoomPrompt: '* ዝርዝሩን ለማየት ክልሉን በካርታው ላይ ይጫኑ',
       resetViewBtn: 'ካርታ ዳግም አሳይ',
       filterLabel: 'አጣራ:',
       filterAll15: 'ሁሉ (15)',
@@ -1481,6 +1549,22 @@ export const UI_COPY: Record<Language, PortalUiCopy> = {
       modalMilestonesTitle: 'ዋና ውጤቶች እና ስኬቶች',
       supportProgramBtn: 'ይህን ፕሮግራም ይደግፉ',
       closeDossierBtn: 'ዝጋ',
+      tabRegionalCards: 'ክልላዊ ካርዶች (7)',
+      tabRegionalTable: 'ክልላዊ ማጠቃለያ ሰንጠረዥ',
+      viewRegionalSummaryBtn: 'ክልላዊ ማጠቃለያ ይመልከቱ',
+      ongoingUnit: 'በሂደት ላይ',
+      completedUnit: 'የተጠናቀቁ',
+      regionalContextTitle: 'ክልላዊ የስራ ዳራ',
+      regionalSummaryTitle: 'ክልላዊ የፕሮጀክቶች ማጠቃለያ',
+      sectorsCoveredTitle: 'የተሸፈኑ ዋና ዘርፎች',
+      interventionsTitle: 'ስትራቴጂካዊ ክልላዊ ስራዎች',
+      solarWellsLabel: 'የሶላር ጉድጓድ',
+      woredasLabel: 'ወረዳዎች',
+      portfolioLabel: 'ክልላዊ በጀት',
+      capitalLabel: 'ዋና ከተማ',
+      searchRegionalPlaceholder: 'ክልል፣ ዘርፍ ወይም ማጠቃለያ ይፈልጉ...',
+      withActiveFilter: 'በሂደት ላይ ያሉት',
+      completedOnlyFilter: 'የተጠናቀቁ ብቻ',
     },
     impact: {
       kicker: 'የተገመገሙ ውጤቶች እና አሃዞች',
@@ -1948,19 +2032,25 @@ export const UI_COPY: Record<Language, PortalUiCopy> = {
       bannerSubtitleTemplate: 'Bakkeewwan hojii fi tarkaanfiiwwan hawaasaa {region} keessatti. Ragaalee qabatamaa, aanaalee fi buufata soolaarii ilaalaa.',
       gisSubheading: 'Kaartaa GIS Naannolee',
       gisHeading: 'Hojiiwwan Qabatamaa fi Ragaalee Dirree',
-      gisHint: 'Balʼina bitaarratti arguuf tuqaa irra oolchaa · Xiyyeeffachuuf tuqaa',
+      gisHint: 'Balʼina bitaarratti arguuf naannoorra oolchaa · Xiyyeeffachuuf tuqaa',
       fieldHubLabel: 'Buufata Hojii Dirree:',
       activeOpsBadge: 'Hojii Irra',
       ourWorkInPrefix: 'Hojii Keenya',
       statBeneficiaries: 'Fayyadamtoota',
-      statActiveProjects: 'Pirojektoota',
+      statActiveProjects: 'Pirojektoota Naannoo',
       statOngoingUnit: 'Hojirra',
+      projectsUnit: 'Pirojektoota',
       statSolarWells: 'Boolla Sool.',
       statSchemesUnit: 'Buufata',
       statWoredas: 'Aanaa',
       statDistrictsUnit: 'Aanaalee',
       sectorsHeadingPrefix: 'Dameewwan Hojii Naannoo',
       currentProjectsLabel: 'Pirojektoota Yeroo Ammaa',
+      regionalProjectSummaryLabel: 'Cuunfaa Pirojektoota Naannoo',
+      ongoingCountLabel: 'Hojirra',
+      completedCountLabel: 'Xumurame',
+      sectorsCoveredLabel: 'Dameewwan Ijoo',
+      portfolioVolumeLabel: 'Baajata Naannoo',
       strategicInterventionsLabel: 'Tarkaanfiiwwan Tarsiimawaa',
       supportRegionPrefix: 'Pirojektii Deeggari:',
       sectorButtons: {
@@ -1985,6 +2075,8 @@ export const UI_COPY: Record<Language, PortalUiCopy> = {
       targetLocationLabel: 'Bakka fi Aanaa Xiyyeeff.',
       goalLabel: 'Kaayyoo / Galma Pirojektii',
       quickSelectorLabel: 'Filannoo Pirojektii:',
+      quickRegionSelectorLabel: 'Filannoo Naannoo:',
+      sevenHubsLabel: 'Naannoo 7',
       fifteenOps: 'Hojii 15',
       quickAct: 'Hojii',
       quickEnded: 'Dhume',
@@ -1995,7 +2087,11 @@ export const UI_COPY: Record<Language, PortalUiCopy> = {
       statSolarWells: 'Boolla Sool.',
       statWoredas: 'Aanaa',
       projectsOperatingLabel: 'Pirojektoota As Jiran:',
-      zoomPrompt: '* Ilaaluuf mallattoo kaartaarratti tuqaa',
+      regionalProjectSummaryLabel: 'Cuunfaa Pirojektoota Naannoo',
+      ongoingLabel: 'Hojirra',
+      completedLabel: 'Dhume',
+      sectorsCoveredLabel: 'Dameewwan Hojii',
+      zoomPrompt: '* Ilaaluuf naannoo kaartaarratti tuqaa',
       resetViewBtn: 'Deebisi',
       filterLabel: 'Calaa:',
       filterAll15: 'Hunda 15',
@@ -2071,6 +2167,22 @@ export const UI_COPY: Record<Language, PortalUiCopy> = {
       modalMilestonesTitle: 'Buʼaawwan Ijoo',
       supportProgramBtn: 'Hojii Deeggari',
       closeDossierBtn: 'Cufaa',
+      tabRegionalCards: 'Kaardii Naannoo (7)',
+      tabRegionalTable: 'Gabatee Cuunfaa Naannoo',
+      viewRegionalSummaryBtn: 'Cuunfaa Naannoo Ilaali',
+      ongoingUnit: 'Hojirra',
+      completedUnit: 'Xumurame',
+      regionalContextTitle: 'Haala Sagantaa Naannoo',
+      regionalSummaryTitle: 'Cuunfaa Pirojektoota Naannoo',
+      sectorsCoveredTitle: 'Dameewwan Ijoo',
+      interventionsTitle: 'Tarkaanfiiwwan Tarsiimawaa Naannoo',
+      solarWellsLabel: 'Boolla Sool.',
+      woredasLabel: 'Aanaalee',
+      portfolioLabel: 'Baajata Naannoo',
+      capitalLabel: 'Teessoo',
+      searchRegionalPlaceholder: 'Naannoo, damee ykn cuunfaa barbaadi...',
+      withActiveFilter: 'Kan Hojirra Jiran',
+      completedOnlyFilter: 'Kan Xumuraman Qofa',
     },
     impact: {
       kicker: 'BUʼAAWWAN MADAALAMAN',
@@ -2538,19 +2650,25 @@ export const UI_COPY: Record<Language, PortalUiCopy> = {
       bannerSubtitleTemplate: 'ኣብ {region} ዝካየዱ ስራሕቲ ማሕበረሰብ። ቀጥታዊ ኣሃዛት፣ ወረዳታትን ጣቢያታት ማይ ፀሓይን ዳህስሱ።',
       gisSubheading: 'ክልላዊ GIS ካርታ',
       gisHeading: 'ቀጥታዊ ስራሕትን ኣሃዛት መስክን',
-      gisHint: 'ዝርዝር ንምርኣይ ነጥብታት ተንክዩ · ንምድሃብ ጠውቑ',
+      gisHint: 'ዝርዝር ንምርኣይ ክልላት ተንክዩ · ንምድሃብ ጠውቑ',
       fieldHubLabel: 'ማእከል መስክ:',
       activeOpsBadge: 'ንጡፍ ስራሕ',
       ourWorkInPrefix: 'ስራሕና ኣብ',
       statBeneficiaries: 'ተጠቀምቲ',
-      statActiveProjects: 'ንጡፋት ፕሮጀክት',
+      statActiveProjects: 'ክልላዊ ፕሮጀክትታት',
       statOngoingUnit: 'ቀጻሊ',
+      projectsUnit: 'ፕሮጀክትታት',
       statSolarWells: 'ዔላታት ፀሓይ',
       statSchemesUnit: 'ጣቢያታት',
       statWoredas: 'ወረዳታት',
       statDistrictsUnit: 'ወረዳታት',
       sectorsHeadingPrefix: 'ኣብዚ ክልል ዝስርሑ ዘፈራት:',
       currentProjectsLabel: 'እዋናዊ ፕሮጀክትታት መስክ',
+      regionalProjectSummaryLabel: 'ክልላዊ መጠቓለሊ ፕሮጀክትታት',
+      ongoingCountLabel: 'ዝካየዱ',
+      completedCountLabel: 'ዝተዛዘሙ',
+      sectorsCoveredLabel: 'ዝተሸፈኑ ቀንዲ ዘፈራት',
+      portfolioVolumeLabel: 'ክልላዊ በጀት',
       strategicInterventionsLabel: 'ስትራቴጂካዊ ጣልቃ-ምእታው',
       supportRegionPrefix: 'ፕሮጀክትታት ደግፉ ኣብ',
       sectorButtons: {
@@ -2575,6 +2693,8 @@ export const UI_COPY: Record<Language, PortalUiCopy> = {
       targetLocationLabel: 'ቦታታትን ወረዳታትን ዕላማ',
       goalLabel: 'ሽቶ / ዕላማ ፕሮጀክት',
       quickSelectorLabel: 'ቅልጡፍ መረጺ ፕሮጀክት:',
+      quickRegionSelectorLabel: 'ቅልጡፍ መረጺ ክልል:',
+      sevenHubsLabel: '7 ክልላዊ ማእከላት',
       fifteenOps: '15 ስራሕቲ',
       quickAct: 'ንጡፍ',
       quickEnded: 'ወዲኡ',
@@ -2585,7 +2705,11 @@ export const UI_COPY: Record<Language, PortalUiCopy> = {
       statSolarWells: 'ዔላታት ፀሓይ',
       statWoredas: 'ወረዳታት',
       projectsOperatingLabel: 'ኣብዚ ዝሰርሑ ፕሮጀክትታት:',
-      zoomPrompt: '* ዝርዝር ንምርኣይ ነጥቢ ካርታ ጠውቑ',
+      regionalProjectSummaryLabel: 'ክልላዊ መጠቓለሊ ፕሮጀክትታት',
+      ongoingLabel: 'ዝካየዱ',
+      completedLabel: 'ዝተዛዘሙ',
+      sectorsCoveredLabel: 'ንጡፋት ዘፈራት',
+      zoomPrompt: '* ዝርዝር ንምርኣይ ክልል ኣብ ካርታ ጠውቑ',
       resetViewBtn: 'ካርታ ምለስ',
       filterLabel: 'መምረጺ:',
       filterAll15: 'ኩሉ (15)',
@@ -2661,6 +2785,22 @@ export const UI_COPY: Record<Language, PortalUiCopy> = {
       modalMilestonesTitle: 'ቀንዲ ውጽኢታት',
       supportProgramBtn: 'ነዚ መደብ ደግፉ',
       closeDossierBtn: 'ዕጾ',
+      tabRegionalCards: 'ክልላዊ ካርድታት (7)',
+      tabRegionalTable: 'ክልላዊ ሰንጠረዥ መጠቓለሊ',
+      viewRegionalSummaryBtn: 'ክልላዊ መጠቓለሊ ርኣዩ',
+      ongoingUnit: 'ዝካየዱ',
+      completedUnit: 'ዝተዛዘሙ',
+      regionalContextTitle: 'ክልላዊ ድሕረ-ባይታ መደብ',
+      regionalSummaryTitle: 'ክልላዊ መጠቓለሊ ፕሮጀክትታት',
+      sectorsCoveredTitle: 'ዝተሸፈኑ ቀንዲ ዘፈራት',
+      interventionsTitle: 'ስትራቴጂካዊ ክልላዊ ስራሕቲ',
+      solarWellsLabel: 'ዔላታት ፀሓይ',
+      woredasLabel: 'ወረዳታት',
+      portfolioLabel: 'ክልላዊ በጀት',
+      capitalLabel: 'ርእሰ ከተማ',
+      searchRegionalPlaceholder: 'ክልል፣ ዘፈር ወይ መጠቓለሊ ድለ...',
+      withActiveFilter: 'ዝካየዱ ዘለዎም',
+      completedOnlyFilter: 'ዝተዛዘሙ ጥራይ',
     },
     impact: {
       kicker: 'ዝተገምገሙ ውጽኢታትን ኣሃዛትን',

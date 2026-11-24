@@ -1,14 +1,5 @@
 export type Language = 'en' | 'am' | 'om' | 'ti';
 
-export type CorePageId =
-  | 'home'
-  | 'ways-to-give'
-  | 'impact'
-  | 'about'
-  | 'media'
-  | 'contact'
-  | 'brand-test';
-
 export interface Sector {
   id: string;
   title: string;
@@ -44,6 +35,13 @@ export interface RegionData {
   activeProjectsOm?: string[];
   activeProjectsTi?: string[];
   activeProjectsCount: number;
+  ongoingProjectsCount: number;
+  completedProjectsCount: number;
+  projectSectors: string[];
+  projectSummary: string;
+  projectSummaryAm?: string;
+  projectSummaryOm?: string;
+  projectSummaryTi?: string;
   solarWellsCount: number;
   budgetDeployed: string;
   woredasCount: number;

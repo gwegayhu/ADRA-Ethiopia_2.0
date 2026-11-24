@@ -1029,6 +1029,12 @@ export function getLocalizedRegion(r: RegionData, lang: Language) {
       lang === 'om' ? (r.primaryInterventionsOm || r.primaryInterventions) :
       lang === 'ti' ? (r.primaryInterventionsTi || r.primaryInterventions) :
       r.primaryInterventions,
+    projectSummary:
+      lang === 'am' ? (r.projectSummaryAm || r.projectSummary) :
+      lang === 'om' ? (r.projectSummaryOm || r.projectSummary) :
+      lang === 'ti' ? (r.projectSummaryTi || r.projectSummary) :
+      r.projectSummary,
+    projectSectors: r.projectSectors.map((sec) => getLocalizedSectorName(sec, lang)),
     beneficiaries:
       lang === 'en' ? r.beneficiaries : r.beneficiaries
   };
