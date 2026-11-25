@@ -765,13 +765,12 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
               {selectedLoc.summary && selectedLoc.summary !== selectedLoc.objective && (
                 <div className="p-4 bg-emerald-50/60 rounded-xl border border-emerald-100">
                   <div className="text-xs font-bold text-emerald-950 mb-1">
-                    {currentLang === 'am'
-                      ? 'የፕሮጀክት ማጠቃለያ'
-                      : currentLang === 'om'
-                      ? 'Cuunfaa Pirojektii'
-                      : currentLang === 'ti'
-                      ? 'ጽሟቕ ፕሮጀክት'
-                      : 'Project Summary'}
+                    {pickLang(currentLang, {
+                      en: 'Programmatic Summary',
+                      am: 'የፕሮጀክት ማጠቃለያ',
+                      om: 'Cuunfaa Sagantaa',
+                      ti: 'መጠቓለሊ መደብ'
+                    })}
                   </div>
                   <p className="text-xs text-stone-700 leading-relaxed">
                     {selectedLoc.summary}
